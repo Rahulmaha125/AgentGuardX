@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+:root {
+  --ag-bg: #030b18;
+  --ag-bg-deep: #020812;
+  --ag-surface: rgba(7, 21, 41, 0.88);
+  --ag-surface-solid: #071529;
+  --ag-surface-elevated: rgba(11, 30, 58, 0.94);
+  --ag-border: rgba(25, 130, 255, 0.28);
+  --ag-border-strong: rgba(0, 213, 255, 0.45);
+  --ag-text: #f3f7ff;
+  --ag-text-muted: #8ca5c7;
+  --ag-text-dim: #5d789e;
+  --ag-blue: #1677ff;
+  --ag-cyan: #00d5ff;
+  --ag-allow: #00eba0;
+  --ag-block: #ff3b5c;
+  --ag-approval: #ffaa00;
+  --ag-external: #a855f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  background:
+    radial-gradient(ellipse 80% 55% at 52% -8%, rgba(16, 86, 198, 0.22), transparent 62%),
+    radial-gradient(ellipse 50% 45% at 92% 90%, rgba(124, 58, 237, 0.12), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 8% 85%, rgba(0, 180, 216, 0.08), transparent 60%),
+    linear-gradient(180deg, #030b18 0%, #020812 100%);
+  background-attachment: fixed;
+  color: var(--ag-text);
+  overflow-x: hidden;
+}
+
+/* Subtle SOC grid texture inside graph panels */
+.ag-grid-bg {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0, 180, 255, 0.12) 0%, transparent 56%),
+    linear-gradient(rgba(30, 100, 190, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 100, 190, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 34px 34px, 34px 34px;
+  background-position: center center, -1px -1px, -1px -1px;
+}
+
+.ag-grid-bg-external {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.14) 0%, transparent 56%),
+    linear-gradient(rgba(147, 51, 234, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 51, 234, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 34px 34px, 34px 34px;
+  background-position: center center, -1px -1px, -1px -1px;
+}
+
+.ag-panel {
+  background: linear-gradient(155deg, rgba(9, 25, 49, 0.92) 0%, rgba(4, 14, 29, 0.95) 100%);
+  border: 1px solid rgba(30, 115, 225, 0.34);
+  border-radius: 14px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(120, 185, 255, 0.08),
+    inset 0 0 28px rgba(8, 123, 255, 0.05);
+  backdrop-filter: blur(8px);
+}
+
+.ag-sidebar {
+  background: linear-gradient(180deg, #06152c 0%, #030d1d 100%);
+  border-right: 1px solid rgba(30, 115, 225, 0.28);
+  box-shadow: 4px 0 28px rgba(0, 0, 0, 0.45);
+}
+
+.ag-nav-active {
+  background: linear-gradient(90deg, rgba(22, 119, 255, 0.58) 0%, rgba(22, 119, 255, 0.18) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow:
+    inset 3px 0 0 #00d5ff,
+    0 4px 16px rgba(22, 119, 255, 0.22);
+}
+
+.ag-kpi-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.ag-kpi-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--kpi-accent);
+  box-shadow: 0 0 12px var(--kpi-accent);
+}
+
+.ag-kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 26px var(--kpi-glow);
+}
+
+.ag-core-glow {
+  filter: drop-shadow(0 0 16px rgba(0, 213, 255, 0.45));
+}
+
+.ag-core-glow-external {
+  filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.5));
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(3, 11, 24, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(48, 108, 185, 0.42);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 213, 255, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

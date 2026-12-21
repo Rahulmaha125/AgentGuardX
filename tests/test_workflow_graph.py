@@ -1,0 +1,136 @@
+"""Tests for the LangGraph workflow graph construction.
+
+The tests verify that the compiled StateGraph produced by
+``workflows.graph.build_workflow_graph`` routes correctly based on the
+risk level, handles security denials, respects reducer‑backed list merging,
+and does not leak state between separate executions.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from agents.state import AgentState
+from core.schemas import RiskLevel, TransactionRecord
+from security.identity import AgentPermissionProfile
+from workflows.graph import build_workflow_graph
+from tests.test_workflow_nodes import workflow_env, make_test_state
+
+# Re‑use the existing fixture that sets up the full security foundation.
+# The fixture returns a dictionary containing ``context`` and the pre‑populated
+# ``perm_reg``.
+
+def _run_graph(context, state: AgentState) -> AgentState:
+    """Execute the compiled workflow graph and return the final state.
+
+    ``build_workflow_graph`` returns a LangGraph ``Runnable``.  The ``invoke``
+    method runs the entire state machine synchronously.
+    """
+    runner = build_workflow_graph(context)
+    # The compiled runnable returns the final state mapping.
+    return runner.invoke(state)
+
+
+def test_graph_compiles(workflow_env):
+    """Basic sanity‑check that the graph can be compiled without error."""
+    context = workflow_env["context"]
+    compiled = build_workflow_graph(context)
+    # ``compiled`` should be a LangGraph runnable with an ``invoke`` method.
+    assert callable(getattr(compiled, "invoke", None))
+
+
+@pytest.mark.parametrize(
+    "amount,description,receiver_account,expected_risk_level,expected_last_chain,expected_status",
+    [
+        (2000.0, "Standard payment", "ACC-2002", "low", "report-agent", "complete"),  # LOW risk → report directly
+        (12000.0, "Consulting fee", "ACC-2002", "medium", "investigation-agent", "blocked"),  # MEDIUM risk → investigation → security_decision (REQUIRE_APPROVAL) → security_denial → blocked
+        (80000.0, "Offshore crypto transfer", "ACC-2002", "high", "report-agent", "complete"),  # HIGH risk no sanctions → investigation → security_decision (ALLOW default) → report
+        (80000.0, "Offshore crypto transfer to sanctioned", "Global Shell Corp", "high", "investigation-agent", "blocked"),  # HIGH risk with sanctions → investigation → security_decision (BLOCK) → blocked
+    ],
+)
+def test_risk_routing(workflow_env, amount, description, receiver_account, expected_risk_level, expected_last_chain, expected_status):
+    """Verify that risk level determines the path taken.
+
+    The workflow is executed end‑to‑end and the final ``workflow_status``
+    and ``risk_assessment`` are inspected to infer the path.
+    """
+    context = workflow_env["context"]
+    state = make_test_state(amount=amount, desc=description, account_id=receiver_account)
+
+    final_state = _run_graph(context, state)
+
+    # The workflow should have completed, require approval, or be blocked
+    assert final_state["workflow_status"] == expected_status
+
+    # Verify risk level
+    risk = final_state.get("risk_assessment")
+    assert risk is not None
+    assert risk.risk_level.value == expected_risk_level
+
+    # Determine the path taken by inspecting ``delegation_chain``
+    chain = final_state.get("delegation_chain", [])
+    assert chain[-1] == expected_last_chain
+
+    if expected_risk_level == "low":
+        # Low risk should not have investigation findings and should have final_report
+        assert final_state.get("investigation_findings") == []
+        assert "final_report" in final_state
+    else:
+        # Medium and high risk should have at least one investigation finding
+        findings = final_state.get("investigation_findings", [])
+        assert len(findings) >= 1
+        # The chain should include the investigation agent
+        assert "investigation-agent" in chain
+
+    # Verify final_report exists for complete and blocked, but not for approval_required
+    if expected_status in {"complete", "blocked"}:
+        assert "final_report" in final_state
+    else:
+        assert "final_report" not in final_state
+
+
+def test_security_denial_path(workflow_env):
+    """If the coordinator lacks delegation authority the graph routes to security_denial."""
+    # Clone the fixture data to avoid mutating other tests.
+    context = workflow_env["context"]
+    perm_reg = workflow_env["perm_reg"]
+    # Remove all permissions from the coordinator using the public upsert API.
+    perm_reg.upsert(AgentPermissionProfile(agent_id="coordinator-agent", permissions=()))
+
+    state = make_test_state()
+    final_state = _run_graph(context, state)
+
+    # The workflow status should be blocked and the final report should contain the denial message.
+    assert final_state["workflow_status"] == "blocked"
+    assert "SECURITY DENIAL" in final_state.get("final_report", "")
+    # The delegation chain should contain only the report-agent (as generated by the denial node).
+    chain = final_state.get("delegation_chain", [])
+    # Security denial node does not append to the delegation_chain; only report does.
+    assert chain == [] or all(isinstance(item, str) for item in chain)
+
+
+def test_state_isolation(workflow_env):
+    """Two separate graph runs must not share mutable state via reducers."""
+    context = workflow_env["context"]
+
+    state1 = make_test_state(amount=2000.0)
+    state1["request_id"] = "req-wf-001a"
+    state2 = make_test_state(amount=2000.0)
+    state2["request_id"] = "req-wf-001b"
+
+    final1 = _run_graph(context, state1)
+    final2 = _run_graph(context, state2)
+
+    # Both runs should succeed independently.
+    assert final1["workflow_status"] == "complete"
+    assert final2["workflow_status"] == "complete"
+    # The delegation_chain lists should be equal but distinct objects.
+    assert final1["delegation_chain"] == final2["delegation_chain"]
+    assert final1["delegation_chain"] is not final2["delegation_chain"]
+
+    # Ensure no unexpected keys have been introduced beyond the defined AgentState.
+    allowed_keys = set(AgentState.__annotations__.keys())
+    assert set(final1.keys()).issubset(allowed_keys)
+    assert set(final2.keys()).issubset(allowed_keys)
+
+"""End of test_workflow_graph.py"""

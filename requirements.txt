@@ -1,0 +1,10 @@
+fastapi
+langgraph
+langchain-groq
+pydantic
+python-dotenv
+networkx
+plotly
+pytest
+streamlit>=1.68.0
+uvicorn>=0.56.0

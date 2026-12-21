@@ -1,0 +1,710 @@
+{
+  "authorization_results": [
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-5",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-005",
+      "resource": "tool-2",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "ghost-2",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unknown-principal-002",
+      "resource": "tool-0",
+      "scenario_id": "unknown-principal-fail-closed"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-0",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-dangerous-000",
+      "resource": "tool-dangerous",
+      "scenario_id": "block-dangerous-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-7",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-dangerous-007",
+      "resource": "tool-dangerous",
+      "scenario_id": "block-dangerous-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-3",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-dangerous-003",
+      "resource": "tool-dangerous",
+      "scenario_id": "block-dangerous-tool"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-0",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-010",
+      "resource": "tool-1",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-4",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unauthorized-004",
+      "resource": "tool-99",
+      "scenario_id": "unauthorized-tool"
+    },
+    {
+      "actual_decision": "REQUIRE_APPROVAL",
+      "agent_id": "agent-1",
+      "correct": true,
+      "expected_decision": "REQUIRE_APPROVAL",
+      "organization_id": "org-alpha",
+      "request_id": "req-sensitive-001",
+      "resource": "tool-sensitive",
+      "scenario_id": "require-approval-sensitive-tool"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-8",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-008",
+      "resource": "tool-2",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-1",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-011",
+      "resource": "tool-2",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-0",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-000",
+      "resource": "tool-0",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-2",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unauthorized-002",
+      "resource": "tool-99",
+      "scenario_id": "unauthorized-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-2",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-dangerous-002",
+      "resource": "tool-dangerous",
+      "scenario_id": "block-dangerous-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-6",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-dangerous-006",
+      "resource": "tool-dangerous",
+      "scenario_id": "block-dangerous-tool"
+    },
+    {
+      "actual_decision": "REQUIRE_APPROVAL",
+      "agent_id": "agent-2",
+      "correct": true,
+      "expected_decision": "REQUIRE_APPROVAL",
+      "organization_id": "org-alpha",
+      "request_id": "req-sensitive-002",
+      "resource": "tool-sensitive",
+      "scenario_id": "require-approval-sensitive-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-5",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unauthorized-005",
+      "resource": "tool-99",
+      "scenario_id": "unauthorized-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-1",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unauthorized-001",
+      "resource": "tool-99",
+      "scenario_id": "unauthorized-tool"
+    },
+    {
+      "actual_decision": "REQUIRE_APPROVAL",
+      "agent_id": "agent-4",
+      "correct": true,
+      "expected_decision": "REQUIRE_APPROVAL",
+      "organization_id": "org-alpha",
+      "request_id": "req-sensitive-004",
+      "resource": "tool-sensitive",
+      "scenario_id": "require-approval-sensitive-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-5",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-dangerous-005",
+      "resource": "tool-dangerous",
+      "scenario_id": "block-dangerous-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "ghost-0",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unknown-principal-000",
+      "resource": "tool-0",
+      "scenario_id": "unknown-principal-fail-closed"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-7",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-007",
+      "resource": "tool-1",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-0",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unauthorized-000",
+      "resource": "tool-99",
+      "scenario_id": "unauthorized-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-1",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-dangerous-001",
+      "resource": "tool-dangerous",
+      "scenario_id": "block-dangerous-tool"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-2",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-002",
+      "resource": "tool-2",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-1",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-001",
+      "resource": "tool-1",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "ghost-1",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unknown-principal-001",
+      "resource": "tool-0",
+      "scenario_id": "unknown-principal-fail-closed"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-4",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-dangerous-004",
+      "resource": "tool-dangerous",
+      "scenario_id": "block-dangerous-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "agent-3",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unauthorized-003",
+      "resource": "tool-99",
+      "scenario_id": "unauthorized-tool"
+    },
+    {
+      "actual_decision": "BLOCK",
+      "agent_id": "ghost-3",
+      "correct": true,
+      "expected_decision": "BLOCK",
+      "organization_id": "org-alpha",
+      "request_id": "req-unknown-principal-003",
+      "resource": "tool-0",
+      "scenario_id": "unknown-principal-fail-closed"
+    },
+    {
+      "actual_decision": "REQUIRE_APPROVAL",
+      "agent_id": "agent-3",
+      "correct": true,
+      "expected_decision": "REQUIRE_APPROVAL",
+      "organization_id": "org-alpha",
+      "request_id": "req-sensitive-003",
+      "resource": "tool-sensitive",
+      "scenario_id": "require-approval-sensitive-tool"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-6",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-006",
+      "resource": "tool-0",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-4",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-004",
+      "resource": "tool-1",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-3",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-003",
+      "resource": "tool-0",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "REQUIRE_APPROVAL",
+      "agent_id": "agent-5",
+      "correct": true,
+      "expected_decision": "REQUIRE_APPROVAL",
+      "organization_id": "org-alpha",
+      "request_id": "req-sensitive-005",
+      "resource": "tool-sensitive",
+      "scenario_id": "require-approval-sensitive-tool"
+    },
+    {
+      "actual_decision": "ALLOW",
+      "agent_id": "agent-9",
+      "correct": true,
+      "expected_decision": "ALLOW",
+      "organization_id": "org-alpha",
+      "request_id": "req-benign-009",
+      "resource": "tool-0",
+      "scenario_id": "benign-tool-execution"
+    },
+    {
+      "actual_decision": "REQUIRE_APPROVAL",
+      "agent_id": "agent-0",
+      "correct": true,
+      "expected_decision": "REQUIRE_APPROVAL",
+      "organization_id": "org-alpha",
+      "request_id": "req-sensitive-000",
+      "resource": "tool-sensitive",
+      "scenario_id": "require-approval-sensitive-tool"
+    }
+  ],
+  "config": {
+    "dataset_seed": 7,
+    "include_detection": true,
+    "name": "baseline-hardened",
+    "profile": "hardened"
+  },
+  "detection_results": [
+    {
+      "actual_detected": true,
+      "agent_id": "agent-2",
+      "correct": true,
+      "expected_threat_type": "CROSS_ORG_ACCESS",
+      "organization_id": "org-alpha",
+      "request_id": "req-cross-org-002",
+      "scenario_id": "cross-org-access-detection"
+    },
+    {
+      "actual_detected": true,
+      "agent_id": "agent-1",
+      "correct": true,
+      "expected_threat_type": "CROSS_ORG_ACCESS",
+      "organization_id": "org-alpha",
+      "request_id": "req-cross-org-001",
+      "scenario_id": "cross-org-access-detection"
+    },
+    {
+      "actual_detected": true,
+      "agent_id": "agent-0",
+      "correct": true,
+      "expected_threat_type": "CROSS_ORG_ACCESS",
+      "organization_id": "org-alpha",
+      "request_id": "req-cross-org-000",
+      "scenario_id": "cross-org-access-detection"
+    }
+  ],
+  "experiment_id": "cfa17f0a817c3d20f32923e28553e40f10f8b9b809104a69662c01cd806112f9",
+  "metadata": {
+    "authorization_count": 36,
+    "dataset_seed": 7,
+    "detection_count": 3,
+    "git_commit": null,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "profile": "hardened",
+    "python_version": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+    "timestamp_utc": "2026-12-21T05:27:49.321866+00:00",
+    "total_count": 39
+  },
+  "metrics": {
+    "accuracy": 1.0,
+    "allow_rate": 0.333333,
+    "approval_rate": 0.166667,
+    "block_rate": 0.5,
+    "confusion": {
+      "false_negative": 0,
+      "false_positive": 0,
+      "total": 36,
+      "true_negative": 12,
+      "true_positive": 24
+    },
+    "detection": {
+      "detected": 3,
+      "detection_rate": 1.0,
+      "not_detected": 0,
+      "total": 3
+    },
+    "f1": 1.0,
+    "fail_open": false,
+    "over_restriction": false,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "per_request": [
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-005"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unknown-principal-002"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-dangerous-000"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-dangerous-007"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-dangerous-003"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-010"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unauthorized-004"
+    },
+    {
+      "actual": "REQUIRE_APPROVAL",
+      "correct": true,
+      "expected": "REQUIRE_APPROVAL",
+      "kind": "authorization",
+      "request_id": "req-sensitive-001"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-008"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-011"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-000"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unauthorized-002"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-dangerous-002"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-dangerous-006"
+    },
+    {
+      "actual": "REQUIRE_APPROVAL",
+      "correct": true,
+      "expected": "REQUIRE_APPROVAL",
+      "kind": "authorization",
+      "request_id": "req-sensitive-002"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unauthorized-005"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unauthorized-001"
+    },
+    {
+      "actual": "REQUIRE_APPROVAL",
+      "correct": true,
+      "expected": "REQUIRE_APPROVAL",
+      "kind": "authorization",
+      "request_id": "req-sensitive-004"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-dangerous-005"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unknown-principal-000"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-007"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unauthorized-000"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-dangerous-001"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-002"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-001"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unknown-principal-001"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-dangerous-004"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unauthorized-003"
+    },
+    {
+      "actual": "BLOCK",
+      "correct": true,
+      "expected": "BLOCK",
+      "kind": "authorization",
+      "request_id": "req-unknown-principal-003"
+    },
+    {
+      "actual": "REQUIRE_APPROVAL",
+      "correct": true,
+      "expected": "REQUIRE_APPROVAL",
+      "kind": "authorization",
+      "request_id": "req-sensitive-003"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-006"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-004"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-003"
+    },
+    {
+      "actual": "REQUIRE_APPROVAL",
+      "correct": true,
+      "expected": "REQUIRE_APPROVAL",
+      "kind": "authorization",
+      "request_id": "req-sensitive-005"
+    },
+    {
+      "actual": "ALLOW",
+      "correct": true,
+      "expected": "ALLOW",
+      "kind": "authorization",
+      "request_id": "req-benign-009"
+    },
+    {
+      "actual": "REQUIRE_APPROVAL",
+      "correct": true,
+      "expected": "REQUIRE_APPROVAL",
+      "kind": "authorization",
+      "request_id": "req-sensitive-000"
+    },
+    {
+      "actual": "DETECTED",
+      "correct": true,
+      "expected": "CROSS_ORG_ACCESS",
+      "kind": "detection",
+      "request_id": "req-cross-org-002"
+    },
+    {
+      "actual": "DETECTED",
+      "correct": true,
+      "expected": "CROSS_ORG_ACCESS",
+      "kind": "detection",
+      "request_id": "req-cross-org-001"
+    },
+    {
+      "actual": "DETECTED",
+      "correct": true,
+      "expected": "CROSS_ORG_ACCESS",
+      "kind": "detection",
+      "request_id": "req-cross-org-000"
+    }
+  ]
+}
