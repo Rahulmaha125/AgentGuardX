@@ -42,7 +42,7 @@ export interface ClientConfig {
   demoKey?: string;
 }
 
-const DEFAULT_TIMEOUT_MS = 8000;
+export const DEFAULT_TIMEOUT_MS = 60000;
 export const AUDIT_API_MAX_LIMIT = 500;
 
 /**

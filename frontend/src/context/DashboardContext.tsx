@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AgentGuardClient, type ApiResult } from '../api/client';
+import { AgentGuardClient, DEFAULT_TIMEOUT_MS, type ApiResult } from '../api/client';
 import { classifyAlerts } from '../lib/analytics';
 import type {
   AgentRecord,
@@ -115,7 +115,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
 
   // Configuration & strictly in-memory session credentials
   const [apiBaseUrl, setApiBaseUrl] = useState<string>(DEFAULT_API_BASE_URL);
-  const [timeoutMs, setTimeoutMs] = useState<number>(8000);
+  const [timeoutMs, setTimeoutMs] = useState<number>(DEFAULT_TIMEOUT_MS);
   const [pollIntervalMs, setPollIntervalMs] = useState<number>(DEFAULT_POLL_MS);
   const [adminKey, setAdminKey] = useState<string>('');
   const [demoKey, setDemoKey] = useState<string>('');
@@ -195,11 +195,13 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       : `external::${effectiveOrgId ?? '__none__'}::${adminKey ? 'ak' : 'anon'}`;
 
   const abortRef = useRef<AbortController | null>(null);
+  const inFlightRef = useRef<boolean>(false);
 
   const refreshAll = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    inFlightRef.current = true;
     setRefreshing(true);
 
     try {
@@ -300,6 +302,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       setRefreshCount((c) => c + 1);
     } finally {
       if (!controller.signal.aborted) {
+        inFlightRef.current = false;
         setRefreshing(false);
         setHealthLoading(false);
       }
@@ -311,14 +314,18 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     void refreshAll();
     return () => {
       abortRef.current?.abort();
+      inFlightRef.current = false;
     };
   }, [refreshAll]);
 
-  // Auto-polling (explicitly NOT WebSocket streaming)
+  // Auto-polling (explicitly NOT WebSocket streaming).
+  // Skip ticks while a request is in flight so slow cold starts (e.g. Render Free) are not aborted every 15s.
   useEffect(() => {
     if (!pollIntervalMs || pollIntervalMs <= 0) return;
     const id = window.setInterval(() => {
-      void refreshAll();
+      if (!inFlightRef.current) {
+        void refreshAll();
+      }
     }, pollIntervalMs);
     return () => window.clearInterval(id);
   }, [pollIntervalMs, refreshAll]);
