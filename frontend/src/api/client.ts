@@ -6,8 +6,14 @@ import type {
   EcosystemOverviewResponse,
   ExecutionHistoryResponse,
   ExternalAdapterInfo,
+  ExternalAgentRegisterPayload,
   ExternalAgentView,
+  ExternalConnectPayload,
+  ExternalOrganizationCreatePayload,
+  ExternalOrganizationResponse,
   ExternalOrganizationSummary,
+  ExternalRevokePayload,
+  ExternalRotateCredentialPayload,
   HealthResponse,
   Phase3PolicyRecord,
   PolicyConflictRecord,
@@ -117,6 +123,8 @@ export class AgentGuardClient {
   private async requestJson<T>(
     path: string,
     options?: {
+      method?: 'GET' | 'POST';
+      body?: unknown;
       params?: Record<string, string | number | boolean | null | undefined>;
       headers?: Record<string, string | undefined>;
       signal?: AbortSignal;
@@ -137,6 +145,10 @@ export class AgentGuardClient {
     options?.signal?.addEventListener('abort', onExternalAbort, { once: true });
 
     const headers: Record<string, string> = { Accept: 'application/json' };
+    const method = options?.method ?? 'GET';
+    if (options?.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
     if (options?.headers) {
       for (const [k, v] of Object.entries(options.headers)) {
         if (v && v.trim()) {
@@ -147,8 +159,9 @@ export class AgentGuardClient {
 
     try {
       const response = await fetch(url, {
-        method: 'GET',
+        method,
         headers,
+        body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
         signal: controller.signal,
         credentials: 'omit',
       });
@@ -347,6 +360,69 @@ export class AgentGuardClient {
     return this.requestJson<ExternalAdapterInfo[]>('/api/v1/external/adapters', {
       signal,
       validate: (v): v is ExternalAdapterInfo[] => Array.isArray(v),
+    });
+  }
+
+  /* External Control-Plane Operations (strictly Admin-Key or External-Token protected) */
+
+  registerExternalOrganization(
+    payload: ExternalOrganizationCreatePayload,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<ExternalOrganizationResponse>> {
+    return this.requestJson<ExternalOrganizationResponse>('/api/v1/external/organizations', {
+      method: 'POST',
+      body: payload,
+      headers: { 'X-AgentGuard-Admin-Key': this.adminKey },
+      signal,
+    });
+  }
+
+  registerExternalAgent(
+    payload: ExternalAgentRegisterPayload,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<ExternalAgentView>> {
+    return this.requestJson<ExternalAgentView>('/api/v1/external/agents/register', {
+      method: 'POST',
+      body: payload,
+      headers: { 'X-AgentGuard-Admin-Key': this.adminKey },
+      signal,
+    });
+  }
+
+  connectExternalAgent(
+    payload: ExternalConnectPayload,
+    externalToken: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<ExternalAgentView>> {
+    return this.requestJson<ExternalAgentView>('/api/v1/external/agents/connect', {
+      method: 'POST',
+      body: payload,
+      headers: { 'X-External-Token': externalToken },
+      signal,
+    });
+  }
+
+  revokeExternalAgent(
+    payload: ExternalRevokePayload,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<ExternalAgentView>> {
+    return this.requestJson<ExternalAgentView>('/api/v1/external/agents/revoke', {
+      method: 'POST',
+      body: payload,
+      headers: { 'X-AgentGuard-Admin-Key': this.adminKey },
+      signal,
+    });
+  }
+
+  rotateExternalAgentCredential(
+    payload: ExternalRotateCredentialPayload,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<ExternalAgentView>> {
+    return this.requestJson<ExternalAgentView>('/api/v1/external/agents/rotate-credential', {
+      method: 'POST',
+      body: payload,
+      headers: { 'X-AgentGuard-Admin-Key': this.adminKey },
+      signal,
     });
   }
 

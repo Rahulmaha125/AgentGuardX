@@ -87,6 +87,43 @@ export interface ExternalOrganizationSummary {
   active_agents: number;
 }
 
+export interface ExternalOrganizationResponse {
+  organization_id: string;
+  name: string;
+  active: boolean;
+  created_at: string;
+}
+
+export interface ExternalOrganizationCreatePayload {
+  organization_id: string;
+  name: string;
+}
+
+export interface ExternalAgentRegisterPayload {
+  organization_id: string;
+  agent_id: string;
+  name: string;
+  role: string;
+  allowed_tools: string[];
+  credential: string;
+}
+
+export interface ExternalConnectPayload {
+  organization_id: string;
+  agent_id: string;
+}
+
+export interface ExternalRevokePayload {
+  organization_id: string;
+  agent_id: string;
+}
+
+export interface ExternalRotateCredentialPayload {
+  organization_id: string;
+  agent_id: string;
+  credential: string;
+}
+
 export interface ExternalAdapterInfo {
   tool_name: string;
   description: string;

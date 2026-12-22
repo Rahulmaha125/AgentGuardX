@@ -225,4 +225,57 @@ describe('AgentGuardClient', () => {
       expect(h['X-AgentGuard-Admin-Key']).toBeUndefined();
     }
   });
+
+  it('sends external control-plane POST requests with exact auth headers and credentials omit', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(JSON.stringify({ organization_id: 'acme', agent_id: 'bot-1', connection_status: 'active' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+
+    const client = new AgentGuardClient({
+      baseUrl: '',
+      timeoutMs: 2000,
+      adminKey: 'admin-key-secret',
+    });
+
+    await client.registerExternalOrganization({ organization_id: 'acme', name: 'Acme' });
+    await client.registerExternalAgent({
+      organization_id: 'acme',
+      agent_id: 'bot-1',
+      name: 'Bot 1',
+      role: 'external_agent',
+      allowed_tools: ['sandbox_account_lookup'],
+      credential: 'agent-cred-1234',
+    });
+    await client.connectExternalAgent({ organization_id: 'acme', agent_id: 'bot-1' }, 'ext-token-5678');
+    await client.revokeExternalAgent({ organization_id: 'acme', agent_id: 'bot-1' });
+    await client.rotateExternalAgentCredential({
+      organization_id: 'acme',
+      agent_id: 'bot-1',
+      credential: 'new-cred-9999',
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    const expected = [
+      ['/api/v1/external/organizations', 'X-AgentGuard-Admin-Key', 'admin-key-secret'],
+      ['/api/v1/external/agents/register', 'X-AgentGuard-Admin-Key', 'admin-key-secret'],
+      ['/api/v1/external/agents/connect', 'X-External-Token', 'ext-token-5678'],
+      ['/api/v1/external/agents/revoke', 'X-AgentGuard-Admin-Key', 'admin-key-secret'],
+      ['/api/v1/external/agents/rotate-credential', 'X-AgentGuard-Admin-Key', 'admin-key-secret'],
+    ] as const;
+
+    expected.forEach(([path, headerName, headerVal], idx) => {
+      const [url, init] = fetchMock.mock.calls[idx];
+      expect(String(url)).toBe(path);
+      expect(init?.method).toBe('POST');
+      expect(init?.credentials).toBe('omit');
+      const headers = (init?.headers as Record<string, string>) ?? {};
+      expect(headers[headerName]).toBe(headerVal);
+      if (path.endsWith('/connect')) {
+        expect(headers['X-AgentGuard-Admin-Key']).toBeUndefined();
+      }
+    });
+  });
 });

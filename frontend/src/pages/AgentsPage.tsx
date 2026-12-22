@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Bot, Building2, Plug, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Bot, Building2, Plug, Search, Settings2 } from 'lucide-react';
+import { ManageExternalAgentsPanel } from '../components/agents/ManageExternalAgentsPanel';
 import { DecisionBadge, PanelNotice, ReadOnlyBadge } from '../components/ui/Badges';
 import { ScopeBar } from '../components/ui/ScopeBar';
 import { useDashboard } from '../context/DashboardContext';
@@ -9,15 +10,26 @@ export function AgentsPage() {
   const {
     ecosystem,
     selectedOrgId,
+    setSelectedOrgId,
     organizations,
     adapters,
     scopedAgents,
     scopedEvents,
     scopeData,
     setActivePage,
+    client,
+    adminKey,
+    refreshAll,
   } = useDashboard();
-  const [tab, setTab] = useState<'registry' | 'adapters'>('registry');
+  const [tab, setTab] = useState<'registry' | 'adapters' | 'manage'>('registry');
   const [query, setQuery] = useState('');
+
+  const isExternal = ecosystem === 'external';
+  useEffect(() => {
+    if (!isExternal && tab === 'manage') {
+      setTab('registry');
+    }
+  }, [isExternal, tab]);
 
   const eventCounts = useMemo(() => {
     const m = new Map<string, number>();
@@ -38,9 +50,10 @@ export function AgentsPage() {
     );
   }, [scopedAgents, query]);
 
-  const isExternal = ecosystem === 'external';
   const authRequired = isExternal && (organizations?.kind === 'auth' || scopeData.overview?.kind === 'auth');
   const activeOrgs = organizations?.ok && organizations.data ? organizations.data : [];
+  const adapterList = adapters?.ok && adapters.data ? adapters.data : [];
+  const adminKeySet = Boolean(adminKey.trim());
 
   return (
     <div>
@@ -51,12 +64,12 @@ export function AgentsPage() {
             ? `Isolated external organization agents${selectedOrgId ? ` for '${selectedOrgId}'` : ''}. Never mixed with internal agents.`
             : 'Core internal agents from SecurityBaseline.agent_registry (strictly read-only).'
         }
-        extra={<ReadOnlyBadge />}
+        extra={isExternal && tab === 'manage' ? undefined : <ReadOnlyBadge />}
       />
 
       {/* Tabs */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg border border-white/12 bg-[#041022] p-0.5">
+        <div className="inline-flex flex-wrap rounded-lg border border-white/12 bg-[#041022] p-0.5">
           <button
             type="button"
             onClick={() => setTab('registry')}
@@ -75,8 +88,20 @@ export function AgentsPage() {
             }`}
           >
             <Plug className="h-3.5 w-3.5" />
-            Server Tool Adapters ({adapters?.ok && adapters.data ? adapters.data.length : 0})
+            Server Tool Adapters ({adapterList.length})
           </button>
+          {isExternal && (
+            <button
+              type="button"
+              onClick={() => setTab('manage')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
+                tab === 'manage' ? 'bg-[#7c3aed] text-white' : 'text-[#c4b5fd] hover:text-white'
+              }`}
+            >
+              <Settings2 className="h-3.5 w-3.5" />
+              Manage AI Agents
+            </button>
+          )}
         </div>
 
         {tab === 'registry' && (
@@ -93,7 +118,18 @@ export function AgentsPage() {
         )}
       </div>
 
-      {tab === 'registry' ? (
+      {tab === 'manage' && isExternal ? (
+        <ManageExternalAgentsPanel
+          client={client}
+          adminKeySet={adminKeySet}
+          selectedOrgId={selectedOrgId}
+          organizations={activeOrgs}
+          adapters={adapterList}
+          onOpenSettings={() => setActivePage('settings')}
+          onSelectOrg={setSelectedOrgId}
+          onRefresh={refreshAll}
+        />
+      ) : tab === 'registry' ? (
         authRequired ? (
           <PanelNotice
             kind="auth"
