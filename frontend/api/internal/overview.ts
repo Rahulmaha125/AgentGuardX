@@ -1,4 +1,4 @@
-import { proxyInternalGet } from '../_internalProxy';
+import { proxyInternalGet } from '../_internalProxy.js';
 
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);

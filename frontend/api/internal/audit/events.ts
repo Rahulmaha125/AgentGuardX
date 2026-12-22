@@ -1,4 +1,4 @@
-import { buildInternalAuditQuery, proxyInternalGet } from '../../_internalProxy';
+import { buildInternalAuditQuery, proxyInternalGet } from '../../_internalProxy.js';
 
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
