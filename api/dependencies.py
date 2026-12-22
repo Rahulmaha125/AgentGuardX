@@ -23,10 +23,11 @@ from typing import Any, Callable, Optional
 from fastapi import Depends, Request
 
 import core.config  # noqa: F401 - loads .env configuration when available
-from core.config import get_audit_db_path
+from core.config import get_audit_db_path, get_database_url
 from agents.registry import AgentDefinition, AgentRegistry, AgentStatus
 from database.audit_models import AuditEvent
 from database.audit_repository import SQLiteAuditRepository
+from database.postgres_repositories import PostgresAuditRepository
 from integrations.groq_client import get_groq_chat
 from security.delegation import DelegationDecision, DelegationEngine, DelegationRegistry
 from security.engine import SecurityDecisionOutput, SecurityPolicyEngine
@@ -391,13 +392,17 @@ _AUDIT_INIT_LOCK = threading.Lock()
 
 
 def get_audit_repository(request: Request) -> SQLiteAuditRepository:
-    """Retrieve or lazily initialize the SQLiteAuditRepository on FastAPI app state."""
+    """Retrieve or lazily initialize the configured audit repository on app state."""
     repo = getattr(request.app.state, "audit_repository", None)
     if repo is None:
         with _AUDIT_INIT_LOCK:
             repo = getattr(request.app.state, "audit_repository", None)
             if repo is None:
-                repo = SQLiteAuditRepository(get_audit_db_path())
+                database_url = get_database_url()
+                if database_url:
+                    repo = PostgresAuditRepository(database_url)
+                else:
+                    repo = SQLiteAuditRepository(get_audit_db_path())
                 request.app.state.audit_repository = repo
     return repo
 

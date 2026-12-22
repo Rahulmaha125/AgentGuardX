@@ -30,10 +30,11 @@ from api.external_schemas import (
     ExternalRevokeRequest,
 )
 from api.schemas import ErrorResponse
-from core.config import get_audit_db_path
+from core.config import get_audit_db_path, get_database_url
 from core.logging import get_logger
 from database.audit_models import AuditEvent, AuditStorageError
 from database.external_identity_repository import SQLiteExternalIdentityRepository
+from database.postgres_repositories import PostgresExternalIdentityRepository
 from database.audit_repository import SQLiteAuditRepository
 from external_integration.adapters import build_default_external_adapter_registry
 from external_integration.models import ExternalConnectionStatus
@@ -63,9 +64,15 @@ def get_external_integration_service(request: Request) -> ExternalIntegrationSer
         with _SERVICE_INIT_LOCK:
             service = getattr(request.app.state, "external_integration_service", None)
             if service is None:
+                database_url = get_database_url()
+                identity_repo = (
+                    PostgresExternalIdentityRepository(database_url)
+                    if database_url
+                    else SQLiteExternalIdentityRepository(get_audit_db_path())
+                )
                 service = ExternalIntegrationService(
                     identity_registry=ExternalIdentityRegistry(
-                        repository=SQLiteExternalIdentityRepository(get_audit_db_path())
+                        repository=identity_repo
                     ),
                     adapter_registry=build_default_external_adapter_registry(),
                 )

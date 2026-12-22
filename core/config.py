@@ -7,6 +7,7 @@ The ``.env.example`` file in the repository documents the required keys.
 import os
 import secrets
 from pathlib import Path
+from typing import Optional
 from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
@@ -31,6 +32,25 @@ def get_audit_db_path() -> Path:
     if raw_path and raw_path.strip():
         return Path(raw_path.strip())
     return PROJECT_ROOT / "agentguard_audit.sqlite3"
+
+
+def get_database_url() -> Optional[str]:
+    """Return validated PostgreSQL connection URL when configured, else None.
+
+    Accepts ``postgres://`` or ``postgresql://`` URLs via ``DATABASE_URL`` and
+    normalizes ``postgres://`` to ``postgresql://`` without exposing credentials.
+    """
+    raw = os.getenv("DATABASE_URL", "").strip()
+    if not raw:
+        return None
+    parsed = urlsplit(raw)
+    if parsed.scheme not in {"postgres", "postgresql"} or not parsed.hostname:
+        raise AgentGuardConfigurationError(
+            "DATABASE_URL must be a valid postgres:// or postgresql:// URL."
+        )
+    if parsed.scheme == "postgres":
+        return "postgresql://" + raw[len("postgres://"):]
+    return raw
 
 
 def get_external_integration_secret(*, require_configured: bool = False) -> str:
@@ -96,15 +116,19 @@ def validate_server_configuration() -> None:
                 "AGENTGUARD_EXTERNAL_CREDENTIAL_TTL_SECONDS must be a non-negative integer."
             )
 
+    # Validate DATABASE_URL format whenever provided (never log or echo value).
+    database_url = get_database_url()
+
     if environment != "production":
         return
 
-    required = (
+    required = [
         "AGENTGUARD_EXTERNAL_ADMIN_KEY",
         "AGENTGUARD_INTEGRATION_SECRET",
-        "AGENTGUARD_AUDIT_DB_PATH",
         "AGENTGUARD_DEMO_EXECUTION_KEY",
-    )
+    ]
+    if database_url is None:
+        required.append("AGENTGUARD_AUDIT_DB_PATH")
     missing = [name for name in required if not os.getenv(name, "").strip()]
     if missing:
         raise AgentGuardConfigurationError(
@@ -129,11 +153,12 @@ def validate_server_configuration() -> None:
             "AGENTGUARD_DEMO_EXECUTION_KEY must differ from the admin and integration secrets."
         )
 
-    audit_path = os.getenv("AGENTGUARD_AUDIT_DB_PATH", "").strip()
-    if audit_path == ":memory:" or not Path(audit_path).is_absolute():
-        raise AgentGuardConfigurationError(
-            "Production AGENTGUARD_AUDIT_DB_PATH must be an absolute persistent path."
-        )
+    if database_url is None:
+        audit_path = os.getenv("AGENTGUARD_AUDIT_DB_PATH", "").strip()
+        if audit_path == ":memory:" or not Path(audit_path).is_absolute():
+            raise AgentGuardConfigurationError(
+                "Production AGENTGUARD_AUDIT_DB_PATH must be an absolute persistent path."
+            )
 
 
 def validate_dashboard_api_url(api_url: str, *, production: bool = False) -> str:
