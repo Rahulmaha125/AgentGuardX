@@ -151,7 +151,7 @@ export function KpiRow({
           <div
             key={card.id}
             data-testid={`kpi-${card.id}`}
-            className="ag-kpi-card flex min-h-[118px] flex-col justify-between border px-3.5 pt-3 pb-1.5"
+            className="ag-kpi-card flex min-h-[120px] flex-col justify-between border px-3 pt-3 pb-1.5"
             style={
               {
                 background: card.bg,
@@ -161,19 +161,19 @@ export function KpiRow({
               } as React.CSSProperties
             }
           >
-            <div className="flex items-start gap-2.5">
+            <div className="flex items-start gap-2">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border"
                 style={{
                   borderColor: `${card.accent}55`,
                   background: `${card.accent}1f`,
                   boxShadow: `0 0 14px ${card.accent}28`,
                 }}
               >
-                <Icon className="h-4.5 w-4.5" style={{ color: card.accent }} />
+                <Icon className="h-4 w-4" style={{ color: card.accent }} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[11px] font-semibold text-[#cfe2ff]">
+                <div className="text-[11px] font-semibold leading-tight text-[#cfe2ff]">
                   {card.label}
                 </div>
                 <div
@@ -185,7 +185,7 @@ export function KpiRow({
                 >
                   {card.value}
                 </div>
-                <div className="mt-0.5 truncate text-[10px] text-[#7f9bc0]" title={card.sublabel}>
+                <div className="mt-0.5 text-[10px] leading-tight text-[#7f9bc0]" title={card.sublabel}>
                   {card.sublabel}
                 </div>
               </div>

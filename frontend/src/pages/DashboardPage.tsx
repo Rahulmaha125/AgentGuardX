@@ -23,6 +23,8 @@ export function DashboardPage() {
     scopedMetrics,
     scopedAlerts,
     refreshing,
+    adminKey,
+    demoKey,
     setActivePage,
     navigateToAudit,
   } = useDashboard();
@@ -34,6 +36,10 @@ export function DashboardPage() {
   const overviewAuthError =
     ecosystem === 'external' &&
     (organizations?.kind === 'auth' || scopeData.overview?.kind === 'auth');
+  const externalAdminKeyLocked = ecosystem === 'external' && overviewAuthError;
+  const panelAuthRequired = auditAuthError || externalAdminKeyLocked;
+  const hasManualInternalKey =
+    ecosystem === 'internal' && Boolean(adminKey.trim() || demoKey.trim());
 
   const activeOrgs =
     organizations?.ok && organizations.data
@@ -80,7 +86,9 @@ export function DashboardPage() {
             <AlertTriangle className="h-4 w-4 text-[#ffaa00]" />
             <span>
               {ecosystem === 'internal'
-                ? 'Manual internal credential override failed authentication (HTTP 401). Clear the Demo/Admin Key in Settings to use server-side read-only access.'
+                ? hasManualInternalKey
+                  ? 'Manual internal credential override failed authentication (HTTP 401). Clear the Demo/Admin Key in Settings to use server-side read-only access.'
+                  : 'Internal read authentication failed (HTTP 401). Open https://agent-guard-x.vercel.app directly (not an SSO-protected preview URL) and check server-side config.'
                 : 'External ecosystem organizations, agents, and audit records require X-AgentGuard-Admin-Key in Settings.'}
             </span>
           </div>
@@ -103,13 +111,15 @@ export function DashboardPage() {
         errorLabel={
           internalBffUnconfigured
             ? 'Server env not configured'
-            : auditAuthError
-              ? ecosystem === 'external'
-                ? 'Admin key required'
-                : 'Key override rejected'
-              : backendOffline
-                ? 'Backend offline'
-                : scopeData.audit?.error
+            : externalAdminKeyLocked || (auditAuthError && ecosystem === 'external')
+              ? 'Admin key required'
+              : auditAuthError
+                ? hasManualInternalKey
+                  ? 'Key override rejected'
+                  : 'Auth blocked (check URL)'
+                : backendOffline
+                  ? 'Backend offline'
+                  : scopeData.audit?.error
         }
       />
 
@@ -135,7 +145,7 @@ export function DashboardPage() {
         <CommunicationPanel
           events={scopedEvents}
           loading={refreshing}
-          authRequired={auditAuthError}
+          authRequired={panelAuthRequired}
           onInspectRequest={(rid) => navigateToAudit(rid)}
         />
       </div>
@@ -146,20 +156,20 @@ export function DashboardPage() {
           events={scopedEvents}
           timeWindow={timeWindow}
           onChangeWindow={setTimeWindow}
-          authRequired={auditAuthError}
+          authRequired={panelAuthRequired}
           onViewAll={() => setActivePage('analytics')}
         />
         <RecentAuditWidget
           events={scopedEvents}
           ecosystem={ecosystem}
-          authRequired={auditAuthError}
+          authRequired={panelAuthRequired}
           onViewAll={() => setActivePage('audit-logs')}
           onSelectRequest={(rid) => navigateToAudit(rid)}
         />
         <div className="lg:col-span-2 2xl:col-span-1">
           <SecurityAlertsWidget
             alerts={scopedAlerts}
-            authRequired={auditAuthError}
+            authRequired={panelAuthRequired}
             onViewAll={() => setActivePage('security-alerts')}
             onSelectRequest={(rid) => navigateToAudit(rid)}
           />
