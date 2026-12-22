@@ -27,7 +27,9 @@ export function Header({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
     ? 'Admin Key Set'
     : demoKey
       ? 'Demo Key Set'
-      : 'Read-Only Session';
+      : ecosystem === 'internal'
+        ? 'Public Read-Only'
+        : 'Admin Key Required';
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#1982ff]/22 bg-[#030d1d]/88 px-4 py-3 backdrop-blur-md lg:px-6">

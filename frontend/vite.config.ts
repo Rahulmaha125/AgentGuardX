@@ -7,6 +7,126 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RESEARCH_RESULTS_DIR = path.resolve(__dirname, '..', 'research', 'results');
+const ROOT_ENV_PATH = path.resolve(__dirname, '..', '.env');
+
+/**
+ * Reads a server-side key ONLY inside Node.js for local Vite dev BFF simulation.
+ * Never exposed to Vite's client bundle (`import.meta.env`).
+ */
+function readServerSideDemoKey(): string {
+  const fromEnv = (process.env.AGENTGUARD_DEMO_EXECUTION_KEY ?? '').trim();
+  if (fromEnv) return fromEnv;
+  if (!fs.existsSync(ROOT_ENV_PATH)) return '';
+  try {
+    const lines = fs.readFileSync(ROOT_ENV_PATH, 'utf-8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq === -1) continue;
+      if (trimmed.slice(0, eq).trim() === 'AGENTGUARD_DEMO_EXECUTION_KEY') {
+        return trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+      }
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+/**
+ * Mirrors Vercel's `frontend/api/internal/*` serverless functions during `vite dev`.
+ * Hard-locks ecosystem=internal, GET-only, and injects Demo Key server-side only.
+ */
+function internalBffDevPlugin(apiTarget: string): Plugin {
+  const VALID_DECISIONS = new Set(['ALLOW', 'BLOCK', 'REQUIRE_APPROVAL']);
+  const SAFE_ID = /^[a-zA-Z0-9._:-]{1,128}$/;
+
+  return {
+    name: 'agentguard-internal-bff-dev',
+    configureServer(server) {
+      server.middlewares.use('/api/internal', async (req, res, next) => {
+        const sendJson = (status: number, body: unknown) => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.end(JSON.stringify(body));
+        };
+
+        if (req.method !== 'GET') {
+          res.setHeader('Allow', 'GET');
+          sendJson(405, { status: 'method_not_allowed', detail: 'Only GET requests are permitted.' });
+          return;
+        }
+
+        const parsedUrl = new URL(req.url ?? '/', 'http://localhost');
+        const subPath = parsedUrl.pathname.replace(/\/+$/, '') || '/';
+        const headers: Record<string, string> = { Accept: 'application/json' };
+        let targetUrl = '';
+
+        if (subPath === '/health') {
+          targetUrl = `${apiTarget}/health`;
+        } else if (subPath === '/overview') {
+          const eco = parsedUrl.searchParams.get('ecosystem');
+          const org = parsedUrl.searchParams.get('organization_id');
+          if ((eco && eco !== 'internal') || (org && org.trim())) {
+            sendJson(400, { status: 'invalid_ecosystem_context', detail: 'Internal ecosystem only.' });
+            return;
+          }
+          targetUrl = `${apiTarget}/api/v1/ecosystem/overview?ecosystem=internal&include_registered=false`;
+        } else if (subPath === '/audit/events') {
+          const eco = parsedUrl.searchParams.get('ecosystem');
+          const org = parsedUrl.searchParams.get('organization_id');
+          if ((eco && eco !== 'internal') || (org && org.trim())) {
+            sendJson(400, { status: 'invalid_ecosystem_context', detail: 'Internal ecosystem only.' });
+            return;
+          }
+          const demoKey = readServerSideDemoKey();
+          if (!demoKey) {
+            sendJson(503, { status: 'server_not_configured', detail: 'Server-side internal read credential is not configured.' });
+            return;
+          }
+          headers['X-AgentGuard-Demo-Key'] = demoKey;
+          const out = new URLSearchParams({ ecosystem: 'internal' });
+          const rawLimit = parsedUrl.searchParams.get('limit');
+          const limitNum = rawLimit ? Number(rawLimit) : 100;
+          out.set('limit', String(Number.isFinite(limitNum) ? Math.max(1, Math.min(500, Math.floor(limitNum))) : 100));
+          const rawOffset = parsedUrl.searchParams.get('offset');
+          if (rawOffset && Number.isFinite(Number(rawOffset)) && Number(rawOffset) >= 0) {
+            out.set('offset', String(Math.floor(Number(rawOffset))));
+          }
+          const dec = parsedUrl.searchParams.get('decision')?.trim().toUpperCase();
+          if (dec && VALID_DECISIONS.has(dec)) out.set('decision', dec);
+          const aid = parsedUrl.searchParams.get('agent_id')?.trim();
+          if (aid && SAFE_ID.test(aid)) out.set('agent_id', aid);
+          const rid = parsedUrl.searchParams.get('request_id')?.trim();
+          if (rid && SAFE_ID.test(rid)) out.set('request_id', rid);
+          const desc = parsedUrl.searchParams.get('descending')?.trim().toLowerCase();
+          if (desc === 'true' || desc === 'false') out.set('descending', desc);
+          targetUrl = `${apiTarget}/api/v1/audit/events?${out.toString()}`;
+        } else {
+          next();
+          return;
+        }
+
+        try {
+          const upstream = await fetch(targetUrl, { method: 'GET', headers });
+          const text = await upstream.text();
+          const demoKey = readServerSideDemoKey();
+          const safeText = demoKey && demoKey.length >= 4 ? text.split(demoKey).join('[REDACTED]') : text;
+          res.statusCode = upstream.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.end(safeText);
+        } catch {
+          sendJson(502, { status: 'upstream_unreachable', detail: 'Unable to reach local AgentGuard backend.' });
+        }
+      });
+    },
+  };
+}
 
 interface ResearchIndexEntry {
   file: string;
@@ -129,7 +249,7 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_DEV_PROXY_TARGET || 'http://127.0.0.1:8000';
 
   return {
-    plugins: [react(), tailwindcss(), researchArtifactsPlugin()],
+    plugins: [react(), tailwindcss(), researchArtifactsPlugin(), internalBffDevPlugin(apiTarget)],
     server: {
       port: 5173,
       strictPort: false,

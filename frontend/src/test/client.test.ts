@@ -167,4 +167,62 @@ describe('AgentGuardClient', () => {
     expect(res.ok).toBe(false);
     expect(res.kind).toBe('config');
   });
+
+  it('routes keyless internal read-only calls through /api/internal/* BFF with no browser key headers', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const u = String(input);
+      if (u.includes('/api/internal/health')) {
+        return new Response(JSON.stringify({ status: 'ok', service: 'agentguard-api' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      if (u.includes('/api/internal/overview')) {
+        return new Response(
+          JSON.stringify({
+            active_ecosystem: 'internal',
+            default_ecosystem: 'internal',
+            organization_id: null,
+            connected: true,
+            agents: [],
+            connected_organizations: [],
+            recent_audit_events: [],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          total_count: 0,
+          limit: 100,
+          offset: 0,
+          metrics: {
+            total_events: 0,
+            allowed_count: 0,
+            blocked_count: 0,
+            approval_required_count: 0,
+            error_count: 0,
+            security_alerts_count: 0,
+            success_rate: null,
+          },
+          events: [],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    });
+
+    const client = new AgentGuardClient({ baseUrl: '', timeoutMs: 2000 });
+    await client.health();
+    await client.getEcosystemOverview({ ecosystem: 'internal' });
+    await client.listAuditEvents({ ecosystem: 'internal', limit: 100 });
+
+    expect(String(fetchMock.mock.calls[0][0])).toBe('/api/internal/health');
+    expect(String(fetchMock.mock.calls[1][0])).toBe('/api/internal/overview');
+    expect(String(fetchMock.mock.calls[2][0])).toContain('/api/internal/audit/events');
+    for (const [, init] of fetchMock.mock.calls) {
+      const h = (init?.headers as Record<string, string> | undefined) ?? {};
+      expect(h['X-AgentGuard-Demo-Key']).toBeUndefined();
+      expect(h['X-AgentGuard-Admin-Key']).toBeUndefined();
+    }
+  });
 });

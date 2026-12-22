@@ -254,8 +254,18 @@ export class AgentGuardClient {
     }
   }
 
+  /**
+   * True when same-origin Vercel/Vite server-side internal BFF routes should be used
+   * (zero manual keys in browser; server injects least-privilege Demo Key).
+   */
+  private get useInternalBff(): boolean {
+    return this.baseUrl === '';
+  }
+
   health(signal?: AbortSignal): Promise<ApiResult<HealthResponse>> {
-    return this.requestJson<HealthResponse>('/health', {
+    const path = this.useInternalBff ? '/api/internal/health' : '/health';
+    return this.requestJson<HealthResponse>(path, {
+      useBaseUrl: this.useInternalBff ? false : undefined,
       signal,
       validate: (v): v is HealthResponse =>
         typeof v === 'object' &&
@@ -282,8 +292,20 @@ export class AgentGuardClient {
         kind: 'config',
       });
     }
+    if (options.ecosystem === 'internal' && this.useInternalBff) {
+      return this.requestJson<EcosystemOverviewResponse>('/api/internal/overview', {
+        useBaseUrl: false,
+        signal,
+        validate: (v): v is EcosystemOverviewResponse =>
+          typeof v === 'object' &&
+          v !== null &&
+          Array.isArray((v as EcosystemOverviewResponse).agents),
+      });
+    }
     const headers: Record<string, string | undefined> = {};
-    if (this.adminKey) {
+    if (options.ecosystem === 'external' && this.adminKey) {
+      headers['X-AgentGuard-Admin-Key'] = this.adminKey;
+    } else if (options.ecosystem === 'internal' && this.adminKey) {
       headers['X-AgentGuard-Admin-Key'] = this.adminKey;
     }
     return this.requestJson<EcosystemOverviewResponse>('/api/v1/ecosystem/overview', {
@@ -351,6 +373,40 @@ export class AgentGuardClient {
       });
     }
 
+    const safeLimit = Math.max(1, Math.min(AUDIT_API_MAX_LIMIT, Math.floor(options.limit ?? 100)));
+    const safeOffset = Math.max(0, Math.floor(options.offset ?? 0));
+
+    // When using same-origin proxy with no explicit operator Demo/Admin Key override,
+    // route internal read-only audit queries through the server-side BFF (/api/internal/audit/events)
+    // so visitors never need to enter keys in Settings.
+    const routeViaInternalBff =
+      options.ecosystem === 'internal' &&
+      this.useInternalBff &&
+      !this.demoKey &&
+      !this.adminKey;
+
+    if (routeViaInternalBff) {
+      return this.requestJson<AuditEventsPageResponse>('/api/internal/audit/events', {
+        useBaseUrl: false,
+        params: {
+          request_id: options.requestId?.trim() || undefined,
+          agent_id: options.agentId?.trim() || undefined,
+          decision: options.decision && options.decision !== 'ALL' ? options.decision : undefined,
+          limit: safeLimit,
+          offset: safeOffset,
+          descending: options.descending ?? true,
+        },
+        signal,
+        validate: (v): v is AuditEventsPageResponse =>
+          typeof v === 'object' &&
+          v !== null &&
+          Array.isArray((v as AuditEventsPageResponse).events) &&
+          typeof (v as AuditEventsPageResponse).total_count === 'number' &&
+          typeof (v as AuditEventsPageResponse).metrics === 'object' &&
+          (v as AuditEventsPageResponse).metrics !== null,
+      });
+    }
+
     const headers: Record<string, string | undefined> = {};
     // Match api/external_routes.py:1029: internal queries accept Demo Key OR Admin Key.
     if (options.ecosystem === 'internal' && this.demoKey) {
@@ -358,9 +414,6 @@ export class AgentGuardClient {
     } else if (this.adminKey) {
       headers['X-AgentGuard-Admin-Key'] = this.adminKey;
     }
-
-    const safeLimit = Math.max(1, Math.min(AUDIT_API_MAX_LIMIT, Math.floor(options.limit ?? 100)));
-    const safeOffset = Math.max(0, Math.floor(options.offset ?? 0));
 
     return this.requestJson<AuditEventsPageResponse>('/api/v1/audit/events', {
       params: {

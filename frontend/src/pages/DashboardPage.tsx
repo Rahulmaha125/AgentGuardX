@@ -28,6 +28,8 @@ export function DashboardPage() {
   } = useDashboard();
 
   const backendOffline = health !== null && !health.ok;
+  const internalBffUnconfigured =
+    ecosystem === 'internal' && scopeData.audit?.status === 503;
   const auditAuthError = scopeData.audit?.kind === 'auth';
   const overviewAuthError =
     ecosystem === 'external' &&
@@ -59,13 +61,26 @@ export function DashboardPage() {
         </div>
       )}
 
-      {!backendOffline && auditAuthError && (
+      {!backendOffline && internalBffUnconfigured && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#00d5ff]/40 bg-[#00d5ff]/10 px-4 py-2.5 text-xs text-[#c7f2ff]">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-[#00d5ff]" />
+            <span>
+              <strong>Server-Side Credential Missing:</strong> Set{' '}
+              <code className="font-mono text-[#70e6ff]">AGENTGUARD_DEMO_EXECUTION_KEY</code>{' '}
+              in Vercel Environment Variables (no <code className="font-mono">VITE_</code> prefix) to enable keyless public read-only internal audit logs.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {!backendOffline && !internalBffUnconfigured && auditAuthError && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ffaa00]/40 bg-[#ffaa00]/10 px-4 py-2.5 text-xs text-[#ffe3a3]">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-[#ffaa00]" />
             <span>
               {ecosystem === 'internal'
-                ? 'Audit metrics, delegation traces, analytics, and alerts require a session Demo or Admin Key. Agent registry remains visible without a key.'
+                ? 'Manual internal credential override failed authentication (HTTP 401). Clear the Demo/Admin Key in Settings to use server-side read-only access.'
                 : 'External ecosystem organizations, agents, and audit records require X-AgentGuard-Admin-Key in Settings.'}
             </span>
           </div>
@@ -86,11 +101,15 @@ export function DashboardPage() {
         timeWindow={timeWindow}
         loading={refreshing && scopedMetrics === null}
         errorLabel={
-          auditAuthError
-            ? 'Session key required'
-            : backendOffline
-              ? 'Backend offline'
-              : scopeData.audit?.error
+          internalBffUnconfigured
+            ? 'Server env not configured'
+            : auditAuthError
+              ? ecosystem === 'external'
+                ? 'Admin key required'
+                : 'Key override rejected'
+              : backendOffline
+                ? 'Backend offline'
+                : scopeData.audit?.error
         }
       />
 

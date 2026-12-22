@@ -53,6 +53,26 @@ function mockBackendFetch(options?: { offline?: boolean; adminAccepted?: boolean
         { status: 200, headers: { 'content-type': 'application/json' } },
       );
     }
+    if (url.includes('/api/internal/overview') || (url.includes('/api/v1/ecosystem/overview') && !url.includes('ecosystem=external'))) {
+      return new Response(
+        JSON.stringify({
+          active_ecosystem: 'internal',
+          default_ecosystem: 'internal',
+          organization_id: null,
+          connected: true,
+          agents: [
+            { agent_id: 'coordinator-agent', name: 'Coordinator Agent', role: 'coordinator', status: 'active', allowed_tools: ['fetch_account_history'], ecosystem: 'internal' },
+            { agent_id: 'transaction-agent', name: 'Transaction Agent', role: 'transaction_analysis', status: 'active', allowed_tools: ['fetch_account_history'], ecosystem: 'internal' },
+            { agent_id: 'risk-agent', name: 'Risk Agent', role: 'risk_assessment', status: 'active', allowed_tools: ['calculate_risk_score'], ecosystem: 'internal' },
+            { agent_id: 'investigation-agent', name: 'Investigation Agent', role: 'sanctions_investigation', status: 'active', allowed_tools: ['query_sanctions_list'], ecosystem: 'internal' },
+            { agent_id: 'report-agent', name: 'Report Agent', role: 'reporting', status: 'active', allowed_tools: [], ecosystem: 'internal' },
+          ],
+          connected_organizations: [],
+          recent_audit_events: [],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }
     if (url.includes('/api/v1/ecosystem/overview')) {
       if (url.includes('ecosystem=external')) {
         if (!headers['X-AgentGuard-Admin-Key']) {
@@ -84,27 +104,10 @@ function mockBackendFetch(options?: { offline?: boolean; adminAccepted?: boolean
           { status: 200, headers: { 'content-type': 'application/json' } },
         );
       }
-      return new Response(
-        JSON.stringify({
-          active_ecosystem: 'internal',
-          default_ecosystem: 'internal',
-          organization_id: null,
-          connected: true,
-          agents: [
-            { agent_id: 'coordinator-agent', name: 'Coordinator Agent', role: 'coordinator', status: 'active', allowed_tools: ['fetch_account_history'], ecosystem: 'internal' },
-            { agent_id: 'transaction-agent', name: 'Transaction Agent', role: 'transaction_analysis', status: 'active', allowed_tools: ['fetch_account_history'], ecosystem: 'internal' },
-            { agent_id: 'risk-agent', name: 'Risk Agent', role: 'risk_assessment', status: 'active', allowed_tools: ['calculate_risk_score'], ecosystem: 'internal' },
-            { agent_id: 'investigation-agent', name: 'Investigation Agent', role: 'sanctions_investigation', status: 'active', allowed_tools: ['query_sanctions_list'], ecosystem: 'internal' },
-            { agent_id: 'report-agent', name: 'Report Agent', role: 'reporting', status: 'active', allowed_tools: [], ecosystem: 'internal' },
-          ],
-          connected_organizations: [],
-          recent_audit_events: [],
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      );
+      return new Response(JSON.stringify({ detail: 'Unexpected overview query' }), { status: 400 });
     }
-    if (url.includes('/api/v1/audit/events')) {
-      if (!headers['X-AgentGuard-Demo-Key'] && !headers['X-AgentGuard-Admin-Key']) {
+    if (url.includes('/api/internal/audit/events') || url.includes('/api/v1/audit/events')) {
+      if (url.includes('/api/v1/audit/events') && !headers['X-AgentGuard-Demo-Key'] && !headers['X-AgentGuard-Admin-Key']) {
         return new Response(JSON.stringify({ detail: 'Valid admin key required' }), {
           status: 401,
           headers: { 'content-type': 'application/json' },
@@ -293,13 +296,14 @@ describe('AgentGuard Phase 5 Dashboard', () => {
     window.localStorage.clear();
   });
 
-  it('shows SYSTEM HEALTHY and Unavailable KPIs (not fake zeroes) when no audit key is set', async () => {
+  it('shows SYSTEM HEALTHY and internal audit KPIs automatically via server-side BFF with zero manual keys', async () => {
     mockBackendFetch();
     render(<App />);
     await waitFor(() => {
       expect(screen.getByTestId('header-health-badge')).toHaveTextContent('SYSTEM HEALTHY');
     });
-    expect(screen.getByTestId('kpi-total')).toHaveTextContent('Unavailable');
+    expect(screen.getByTestId('kpi-total')).toHaveTextContent('2');
+    expect(screen.getByTestId('kpi-allowed')).toHaveTextContent('2');
     expect(screen.getByTestId('ecosystem-graph-panel')).toHaveTextContent('Coordinator');
   });
 

@@ -108,11 +108,11 @@ export function SettingsPage() {
         </p>
       </div>
 
-      {/* Security Warning */}
+      {/* Security Notice */}
       <div className="flex items-start gap-2.5 rounded-xl border border-[#00d5ff]/30 bg-[#00d5ff]/8 px-4 py-3 text-xs text-[#c7f2ff]">
         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#00d5ff]" />
         <div>
-          <strong>Browser Memory Only:</strong> Session keys are stored strictly in React in-memory state — never written to <code className="font-mono">localStorage</code>, cookies, URLs, or logs. They are cleared automatically when you close or reload the tab.
+          <strong>Internal Read-Only Access Needs No Manual Key:</strong> Public internal agents, audit logs, analytics, delegation traces, and alerts authenticate automatically via the server-side Vercel proxy (<code className="font-mono">/api/internal/*</code>) using <code className="font-mono">AGENTGUARD_DEMO_EXECUTION_KEY</code> stored privately in Vercel Environment Variables. Optional keys below stay strictly in React session memory for <strong>External Ecosystem</strong> admin access or manual overrides.
         </div>
       </div>
 
@@ -189,7 +189,7 @@ export function SettingsPage() {
           </div>
           <div>
             <label htmlFor="cfg-demo-key" className="mb-1 block text-[11px] font-semibold text-[#cfe2ff]">
-              X-AgentGuard-Demo-Key (Internal Audit Read)
+              X-AgentGuard-Demo-Key (Optional Operator Override)
             </label>
             <input
               id="cfg-demo-key"
@@ -197,7 +197,7 @@ export function SettingsPage() {
               autoComplete="off"
               value={demoInput}
               onChange={(e) => setDemoInput(e.target.value)}
-              placeholder="Optional — unlocks internal /api/v1/audit/events"
+              placeholder="Optional — leave blank to use server-side internal proxy"
               className="w-full rounded-lg border border-white/15 bg-[#061428] px-3 py-2 font-mono text-xs text-white placeholder-[#5d789e] focus:border-[#00d5ff] focus:outline-none"
             />
           </div>
