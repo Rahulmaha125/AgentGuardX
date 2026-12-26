@@ -17,7 +17,7 @@ export function SecurityAlertsWidget({
   const top = alerts.slice(0, 4);
 
   return (
-    <section className="ag-panel flex flex-col p-4" data-testid="security-alerts-widget">
+    <section className="ag-panel flex min-w-0 flex-col overflow-hidden p-4" data-testid="security-alerts-widget">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-[#ff5c77]" />

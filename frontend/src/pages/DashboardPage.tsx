@@ -151,22 +151,26 @@ export function DashboardPage() {
       </div>
 
       {/* Row 3: Security Analytics | Recent Audit Logs | Security Alerts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-[1.2fr_1.1fr_0.95fr]">
-        <AnalyticsWidget
-          events={scopedEvents}
-          timeWindow={timeWindow}
-          onChangeWindow={setTimeWindow}
-          authRequired={panelAuthRequired}
-          onViewAll={() => setActivePage('analytics')}
-        />
-        <RecentAuditWidget
-          events={scopedEvents}
-          ecosystem={ecosystem}
-          authRequired={panelAuthRequired}
-          onViewAll={() => setActivePage('audit-logs')}
-          onSelectRequest={(rid) => navigateToAudit(rid)}
-        />
-        <div className="lg:col-span-2 2xl:col-span-1">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,0.95fr)]">
+        <div className="min-w-0">
+          <AnalyticsWidget
+            events={scopedEvents}
+            timeWindow={timeWindow}
+            onChangeWindow={setTimeWindow}
+            authRequired={panelAuthRequired}
+            onViewAll={() => setActivePage('analytics')}
+          />
+        </div>
+        <div className="min-w-0">
+          <RecentAuditWidget
+            events={scopedEvents}
+            ecosystem={ecosystem}
+            authRequired={panelAuthRequired}
+            onViewAll={() => setActivePage('audit-logs')}
+            onSelectRequest={(rid) => navigateToAudit(rid)}
+          />
+        </div>
+        <div className="min-w-0 lg:col-span-2 2xl:col-span-1">
           <SecurityAlertsWidget
             alerts={scopedAlerts}
             authRequired={panelAuthRequired}

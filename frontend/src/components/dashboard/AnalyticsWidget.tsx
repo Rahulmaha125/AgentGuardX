@@ -55,7 +55,7 @@ export function AnalyticsWidget({
   const donutTotal = activeDonut.reduce((acc, i) => acc + i.value, 0);
 
   return (
-    <section className="ag-panel flex flex-col p-4" data-testid="analytics-widget">
+    <section className="ag-panel flex min-w-0 flex-col overflow-hidden p-4" data-testid="analytics-widget">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-[#00d5ff]" />
